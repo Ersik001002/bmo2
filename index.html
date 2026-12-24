@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>BMO 2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-full-192.png">
+<link rel="apple-touch-icon" href="icon-full-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://translate.googleapis.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Oswald:wght@500;700&family=Manrope:wght@400;500;700&display=swap" media="print" id="gf">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bmoo.css">
+</head>
+<body>
+<nav id="nav" aria-label="Разделы"></nav>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script>for(const n of ['getItem','setItem','removeItem']){const f=Storage.prototype[n];Storage.prototype[n]=function(k,...a){return f.call(this,this===localStorage?'v2:'+k:k,...a)}}</script>
+<script>window.TARGET=localStorage.getItem('bmoo_target')||'en'</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="ai.js"></script>
+<script src="extra.js"></script>
+<script src="topics.js"></script>
+<script src="dict.js"></script>
+<script src="content.js"></script>
+<script src="learn.js"></script>
+<script src="words.js"></script>
+<script src="media.js"></script>
+<script src="coach.js"></script>
+<script src="brain.js"></script>
+<script src="examples.js"></script>
+<script src="wordsdata.js"></script>
+<script>if(TARGET==='ko')document.write('<script src="ko_dict.js"><\/script>')</script>
+<script src="ko.js"></script>
+<script src="dictx.js"></script>
+<script src="ui.js"></script>
+<script src="face.js"></script>
+<script src="nav.js"></script>
+<script src="songs.js"></script>
+<script src="cinema.js"></script>
+<script src="bigtest.js"></script>
+<script src="review.js"></script>
+<script src="tracker.js"></script>
+<script src="find.js"></script>
+<script src="ask.js"></script>
+<script src="cards.js"></script>
+<script src="local.js"></script>
+<script>const gf=document.getElementById('gf'),gfOn=()=>gf.media='all';gf.sheet?gfOn():gf.addEventListener('load',gfOn);start()</script>
+</body>
+</html>
