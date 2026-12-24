@@ -26,6 +26,14 @@ const LOCAL=(()=>{
     try{return await loading}finally{loading=null}
   }
 
+  /* удаляем только скачанную модель: прогресс и остальной кэш приложения не трогаем */
+  async function remove(){
+    if(loading)throw Error('Модель ещё скачивается, дождись конца');
+    await stop();try{await engine?.unload?.()}catch(e){}engine=null;
+    for(const k of await caches.keys())if(k.startsWith('webllm/'))await caches.delete(k);
+    S.localModel='';save();
+  }
+
   /* --- что BMO знает сверх самой модели: уроки приложения и словарь --- */
   const wordsOf=t=>(t.toLowerCase().match(/[a-zа-яёәіңғүұқөһ']{3,}/g)||[]);
   function knowledge(q){
@@ -114,7 +122,7 @@ ${student()}${knowledge(q)}${fixes(q)}`;
       catch(e){st.textContent='Не получилось: '+e.message;all.forEach(x=>x.disabled=false)}});
     document.body.append(d);
   }
-  return{MODELS,can,ready,load,stop,chat,system,remember,wiki,panel,textOnly,past,busy:()=>!!running};
+  return{MODELS,can,ready,load,remove,stop,chat,system,remember,wiki,panel,textOnly,past,busy:()=>!!running};
 })();
 
 /* ---------- приложение обращается к ИИ здесь, а не в Gemini ---------- */
@@ -218,13 +226,15 @@ const settingsLocalBefore=V.settings;
 V.settings=()=>{const v=settingsLocalBefore(),a=v.html.indexOf('<h2>Ключ ИИ</h2>'),z=v.html.indexOf('<h2>Перенос');
   const cur=LOCAL.MODELS.find(m=>m[0]===S.localModel);
   const block=`<h2>ИИ внутри приложения</h2><p>Открытая модель на этом устройстве, без ключа и без лимита.</p>
-    <p class="mt">Сейчас: <b>${cur?esc(cur[1]):'ещё не скачана'}</b></p><div class="row mt"><button type="button" class="go" id="lpick">${cur?'Сменить модель':'Скачать ИИ'}</button>
+    <p class="mt">Сейчас: <b>${cur?esc(cur[1]):'ещё не скачана'}</b></p><div class="row mt"><button type="button" class="go" id="lpick">${cur?'Сменить модель':'Скачать ИИ'}</button><button type="button" id="ldel">Удалить ИИ с устройства</button>
     <label class="row">Язык голоса <select id="vlang">${[['ru-RU','Русский'],['en-US','English'],['kk-KZ','Қазақша'],['ko-KR','한국어']].map(([c,n])=>`<option value="${c}" ${(S.voiceLang||'ru-RU')===c?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
   return{html:v.html.slice(0,a)+block+v.html.slice(z),init(root){
     // старый обработчик ищет поля ключа: даём ему пустышки
     const d=document.createElement('div');d.hidden=true;d.innerHTML='<input id="k"><button id="ks"></button><button id="kt"></button><button id="ml"></button><select id="md"></select>';root.append(d);
     v.init?.(root);d.remove();
-    $('#lpick').onclick=()=>LOCAL.panel();$('#vlang').onchange=e=>{S.voiceLang=e.target.value;save()}}}};
+    $('#lpick').onclick=()=>LOCAL.panel();
+    $('#ldel').onclick=async()=>{if(!confirm('Удалить скачанный ИИ с этого устройства? Прогресс останется. Скачать модель можно снова.'))return;
+      try{await LOCAL.remove();toast('ИИ удалён, прогресс на месте');render()}catch(e){toast(e.message)}};$('#vlang').onchange=e=>{S.voiceLang=e.target.value;save()}}}};
 
 /* голоса Gemini здесь не работают: остаётся выбор голосов самого устройства, как в первой версии */
 voiceBox=basicBox;voiceWire=basicWire;
